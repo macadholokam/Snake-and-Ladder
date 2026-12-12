@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MAC Adholokam - Snake & Ladders (50 Squares)</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@500;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-dark: #09090b;
+    --card-dark: #141418;
+    --gold: #d4af37;
+    --gold-light: #f3e5ab;
+    --gold-dark: #996515;
+    --text-light: #f8f9fa;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background-color: var(--bg-dark);
+    color: var(--text-light);
+    font-family: 'Poppins', 'Noto Sans Malayalam', sans-serif;
+    overflow-x: hidden;
+  }
+
+  #app-root {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background-color: var(--bg-dark);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+  }
+
+  /* Pseudo-fullscreen fallback for mobile Safari / strict iframes */
+  #app-root.expanded-view {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    width: 100vw;
+    height: 100dvh;
+    overflow-y: auto;
+  }
+
+  .header {
+    width: 100%;
+    max-width: 960px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+    padding-bottom: 6px;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .header h1 {
+    font-size: clamp(0.95rem, 2.2vw, 1.3rem);
+    color: var(--gold);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 6px;
+  }
+
+  .icon-btn {
+    background: rgba(212, 175, 55, 0.14);
+    border: 1px solid var(--gold);
+    color: var(--gold-light);
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background 0.2s;
+  }
+
+  .icon-btn:hover {
+    background: rgba(212, 175, 55, 0.28);
+  }
+
+  /* Setup Screen */
+  #setup-screen {
+    background: var(--card-dark);
+    border: 1px solid var(--gold);
+    border-radius: 14px;
+    padding: 22px;
+    width: 100%;
+    max-width: 460px;
+    margin: auto;
+    box-shadow: 0 10px 30px rgba(212, 175, 55, 0.16);
+  }
+
+  .setup-group {
+    margin-bottom: 16px;
+  }
+
+  .setup-group label {
+    display: block;
+    color: var(--gold-light);
+    margin-bottom: 6px;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .mode-buttons, .count-buttons {
+    display: flex;
+    gap: 8px;
+  }
+
+  .option-btn {
+    flex: 1;
+    padding: 10px;
+    background: #1e1e24;
+    border: 1px solid #444;
+    color: #ccc;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+
+  .option-btn.active {
+    background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+    color: #000;
+    border-color: var(--gold-light);
+  }
+
+  .name-inputs input {
+    width: 100%;
+    padding: 9px 12px;
+    margin-bottom: 8px;
+    background: #1e1e24;
+    border: 1px solid rgba(212, 175, 55, 0.4);
+    border-radius: 6px;
+    color: #fff;
+    font-family: inherit;
+  }
+
+  .start-btn {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 6px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* Game Container - Responsive to fill PC & Phone Screens */
+  #game-screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 960px;
+    flex: 1;
+    gap: 8px;
+    padding-top: 4px;
+  }
+
+  /* White Box Pop-Up Toast Banner */
+  #toast-container {
+    width: 100%;
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  #popup-toast {
+    background: #ffffff;
+    color: #111111;
+    border-left: 6px solid var(--gold);
+    border-radius: 8px;
+    padding: 9px 14px;
+    width: 100%;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
+    font-family: 'Noto Sans Malayalam', 'Poppins', sans-serif;
+    font-size: clamp(0.85rem, 2vw, 1rem);
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(-5px);
+    transition: opacity 0.28s ease, transform 0.28s ease;
+  }
+
+  #popup-toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Responsive Board Sizing for Both Desktop & Mobile */
+  .board-stage {
+    width: 100%;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+  }
+
+  .board-wrapper {
+    position: relative;
+    width: min(100%, calc((100dvh - 205px) * 1.85));
+    aspect-ratio: 10 / 5.4;
+    border: 3px solid var(--gold);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.85), 0 0 18px rgba(212, 175, 55, 0.2);
+    background: #0d0d0f;
+  }
+
+  #board-grid {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    grid-template-rows: repeat(5, 1fr);
+    width: 100%;
+    height: 100%;
+  }
+
+  .cell {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 4px 6px;
+    font-size: clamp(0.68rem, 1.4vw, 0.9rem);
+    font-weight: 700;
+    border: 0.5px solid rgba(212, 175, 55, 0.22);
+    user-select: none;
+  }
+
+  .cell.black-tile {
+    background-color: #121215;
+    color: var(--gold);
+  }
+
+  .cell.gold-tile {
+    background: linear-gradient(135deg, #c9a227, #e5c158);
+    color: #0b0b0d;
+  }
+
+  .cell.finish-tile {
+    background: radial-gradient(circle, #fff3b0, #d4af37);
+    color: #000;
+    box-shadow: inset 0 0 12px #996515;
+  }
+
+  #overlay-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  #tokens-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .token {
+    position: absolute;
+    width: clamp(16px, 2.4vw, 24px);
+    height: clamp(16px, 2.4vw, 24px);
+    border-radius: 50%;
+    border: 2px solid #ffffff;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.9);
+    transform: translate(-50%, -50%);
+    transition: left 0.32s ease, top 0.32s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  /* Controls & Status Bar */
+  .controls-bar {
+    width: 100%;
+    background: var(--card-dark);
+    border: 1px solid rgba(212, 175, 55, 0.45);
+    border-radius: 10px;
+    padding: 10px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .players-status {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    flex: 1;
+  }
+
+  .player-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 9px;
+    border-radius: 6px;
+    background: #1e1e24;
+    border: 1px solid transparent;
+    font-size: 0.8rem;
+  }
+
+  .player-badge.active-turn {
+    border-color: var(--gold);
+    background: rgba(212, 175, 55, 0.18);
+  }
+
+  .player-badge.finished {
+    opacity: 0.7;
+    border-color: #2ecc71;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1px solid #fff;
+  }
+
+  .dice-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* Realistic 3D Pip Dice */
+  .dice-3d {
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(145deg, #ffffff, #e2e2e2);
+    border-radius: 10px;
+    border: 2px solid var(--gold);
+    box-shadow:
+      inset 0 2px 3px rgba(255, 255, 255, 0.9),
+      inset 0 -3px 5px rgba(0, 0, 0, 0.25),
+      0 4px 10px rgba(0, 0, 0, 0.7);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    padding: 6px;
+    gap: 2px;
+    transition: transform 0.2s;
+  }
+
+  .pip {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #333, #000);
+    align-self: center;
+    justify-self: center;
+    opacity: 0;
+    box-shadow: inset 0 1px 1px rgba(0,0,0,0.6);
+  }
+
+  .pip.red-pip {
+    background: radial-gradient(circle at 30% 30%, #e74c3c, #96281b);
+    width: 10px;
+    height: 10px;
+  }
+
+  .pip.visible {
+    opacity: 1;
+  }
+
+  .rolling {
+    animation: tumble3D 0.35s infinite linear;
+  }
+
+  @keyframes tumble3D {
+    0%   { transform: rotate(0deg) scale(1.05); }
+    25%  { transform: rotate(18deg) scale(1.12); }
+    50%  { transform: rotate(-16deg) scale(1.05); }
+    75%  { transform: rotate(12deg) scale(1.1); }
+    100% { transform: rotate(0deg) scale(1.05); }
+  }
+
+  #roll-btn {
+    padding: 10px 16px;
+    background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  #roll-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .reset-btn {
+    background: transparent;
+    border: 1px solid #555;
+    color: #aaa;
+    padding: 6px 9px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    cursor: pointer;
+  }
+
+  /* Portrait Phone Adjustments */
+  @media (max-width: 600px) and (orientation: portrait) {
+    .board-wrapper {
+      width: 100%;
+      aspect-ratio: 10 / 7.2;
+    }
+    .controls-bar {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .dice-area {
+      justify-content: space-between;
+    }
+    #roll-btn {
+      flex: 1;
+    }
+  }
+</style>
+</head>
+<body>
+<div id="app-root">
+  <div class="header">
+    <h1>MAC Adholokam • Snake & Ladders</h1>
+    <div class="header-actions">
+      <button class="icon-btn" id="fs-toggle" onclick="toggleFullScreen()">⛶ Full Screen</button>
+      <button class="icon-btn" id="mute-toggle" onclick="toggleMute()">🔊 Sound ON</button>
+    </div>
+  </div>
+
+  <!-- Setup Screen -->
+  <div id="setup-screen">
+    <div class="setup-group">
+      <label>Select Game Mode</label>
+      <div class="mode-buttons">
+        <button class="option-btn active" id="mode-cpu" onclick="selectMode('cpu')">1 vs Computer</button>
+        <button class="option-btn" id="mode-pvp" onclick="selectMode('pvp')">2 to 4 Players</button>
+      </div>
+    </div>
+
+    <div class="setup-group" id="player-count-group" style="display: none;">
+      <label>Number of Players</label>
+      <div class="count-buttons">
+        <button class="option-btn active" onclick="selectCount(2, this)">2 Players</button>
+        <button class="option-btn" onclick="selectCount(3, this)">3 Players</button>
+        <button class="option-btn" onclick="selectCount(4, this)">4 Players</button>
+      </div>
+    </div>
+
+    <div class="setup-group">
+      <label>Player Names</label>
+      <div class="name-inputs" id="name-inputs"></div>
+    </div>
+
+    <button class="start-btn" onclick="startGame()">Start Game</button>
+  </div>
+
+  <!-- Game Screen -->
+  <div id="game-screen">
+    <div id="toast-container">
+      <div id="popup-toast"></div>
+    </div>
+
+    <div class="board-stage">
+      <div class="board-wrapper" id="board-wrapper">
+        <div id="board-grid"></div>
+        <canvas id="overlay-canvas"></canvas>
+        <div id="tokens-layer"></div>
+      </div>
+    </div>
+
+    <div class="controls-bar">
+      <div class="players-status" id="players-status"></div>
+      <div class="dice-area">
+        <!-- 3x3 Pip Grid for Authentic Die Face -->
+        <div class="dice-3d" id="dice-box">
+          <span class="pip" id="pip-0"></span>
+          <span class="pip" id="pip-1"></span>
+          <span class="pip" id="pip-2"></span>
+          <span class="pip" id="pip-3"></span>
+          <span class="pip" id="pip-4"></span>
+          <span class="pip" id="pip-5"></span>
+          <span class="pip" id="pip-6"></span>
+          <span class="pip" id="pip-7"></span>
+          <span class="pip" id="pip-8"></span>
+        </div>
+        <button id="roll-btn" onclick="handleRoll()">Roll Dice</button>
+        <button class="reset-btn" onclick="resetToMenu()">Menu</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // --- FULL SCREEN TOGGLE (PC & PHONE COMPATIBLE) ---
+  function toggleFullScreen() {
+    const root = document.getElementById('app-root');
+    const fsBtn = document.getElementById('fs-toggle');
+
+    if (!document.fullscreenElement && !root.classList.contains('expanded-view')) {
+      if (root.requestFullscreen) {
+        root.requestFullscreen().catch(() => {
+          root.classList.add('expanded-view');
+        });
+      } else if (root.webkitRequestFullscreen) {
+        root.webkitRequestFullscreen();
+      } else {
+        root.classList.add('expanded-view');
+      }
+      fsBtn.textContent = '🗗 Exit Full';
+    } else {
+      if (document.fullscreenElement) {
+        document.exitFullscreen();
+      }
+      root.classList.remove('expanded-view');
+      fsBtn.textContent = '⛶ Full Screen';
+    }
+    setTimeout(drawSnakesAndLadders, 150);
+  }
+
+  document.addEventListener('fullscreenchange', () => {
+    const fsBtn = document.getElementById('fs-toggle');
+    if (!document.fullscreenElement) {
+      fsBtn.textContent = '⛶ Full Screen';
+    }
+    setTimeout(drawSnakesAndLadders, 150);
+  });
+
+  // --- REALISTIC 3D DICE PIP RENDERING ---
+  const DICE_FACES = {
+    1: [4],
+    2: [2, 6],
+    3: [2, 4, 6],
+    4: [0, 2, 6, 8],
+    5: [0, 2, 4, 6, 8],
+    6: [0, 2, 3, 5, 6, 8]
+  };
+
+  function setDiceFace(value) {
+    const activePips = DICE_FACES[value] || [4];
+    for (let i = 0; i < 9; i++) {
+      const pip = document.getElementById(`pip-${i}`);
+      pip.classList.remove('visible', 'red-pip');
+      if (activePips.includes(i)) {
+        pip.classList.add('visible');
+        if (value === 1 && i === 4) pip.classList.add('red-pip');
+      }
+    }
+  }
+  setDiceFace(6);
+
+  // --- SOUND EFFECTS (Web Audio API) ---
+  let audioCtx = null;
+  let isMuted = false;
+
+  function initAudio() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+  }
+
+  function toggleMute() {
+    isMuted = !isMuted;
+    document.getElementById('mute-toggle').textContent = isMuted ? '🔇 Sound OFF' : '🔊 Sound ON';
+  }
+
+  function playSound(type) {
+    if (isMuted) return;
+    initAudio();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    if (type === 'dice') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(320, now);
+      osc.frequency.exponentialRampToValueAtTime(520, now + 0.08);
+      gain.gain.setValueAtTime(0.15, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.09);
+      osc.start(now);
+      osc.stop(now + 0.09);
+    } else if (type === 'step') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(440, now);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+      osc.start(now);
+      osc.stop(now + 0.06);
+    } else if (type === 'ladder') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(350, now);
+      osc.frequency.linearRampToValueAtTime(750, now + 0.35);
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.38);
+      osc.start(now);
+      osc.stop(now + 0.38);
+    } else if (type === 'snake') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(480, now);
+      osc.frequency.linearRampToValueAtTime(140, now + 0.45);
+      gain.gain.setValueAtTime(0.16, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.48);
+      osc.start(now);
+      osc.stop(now + 0.48);
+    } else if (type === 'win') {
+      const notes = [523.25, 659.25, 783.99, 1046.50];
+      notes.forEach((freq, idx) => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.connect(g);
+        g.connect(audioCtx.destination);
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(freq, now + idx * 0.12);
+        g.gain.setValueAtTime(0.2, now + idx * 0.12);
+        g.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.12 + 0.3);
+        o.start(now + idx * 0.12);
+        o.stop(now + idx * 0.12 + 0.3);
+      });
+    }
+  }
+
+  // --- CUSTOM DIALOGUES ---
+  const START_MESSAGE = "അപ്പൊ എങ്ങന തുടങ്ങുവല്ലേ 😌";
+
+  const SNAKE_MESSAGES = [
+    "അങ്ങ് കോയമ്പത്തൂർ എത്തിയല്ലോ 😂",
+    "ഇപ്പൊ നിക്കുന്ന സ്ഥലത്ത് വച്ചു GPS ഫോട്ടോ അയക്ക് 😮‍💨",
+    "ഇന്ന് വൈകിട്ട് നാലരക്ക് മുമ്പ് ഇവിടെ തിരിച്ചു എത്തിയിരിക്കണം 😏",
+    "നിങ്ങൾ പോയി ചോറ് ഉണ്ണ് 😮‍💨",
+    "പിള്ളേരെ നിങ്ങക്ക് അറിയാമോ ഇപ്പോ ഒരെണ്ണം താഴെ എത്തിയിട്ട് ഉണ്ട് 😌",
+    "ഇവിടെ നിക്ക് HODയോട് ചോദിച്ചിട്ട് വരാം 🏃",
+    "സ്നേഹംകൊണ്ട് വിഴുങ്ങിയതാ 😏"
+  ];
+
+  const LADDER_MESSAGES = [
+    "നാരങ്ങ വച്ച് ഏണി കയറരുത് 🪜",
+    "ഏണി കയറി വന്ന #*ണ്ടി ആണ് ഏണിയണ്ടി (കപ്പലണ്ടി) 🥸",
+    "₹500 ഫൈൻ അടച്ചിട്ടു ഏണി കയറിയ മതി",
+    "ഇനി നമ്മക്ക് ഒരു meeting വക്കാം 🤓",
+    "നിങ്ങൾ എല്ലാവരും പോവണമെന്നില്ല കൂട്ടത്തിൽ ഒരാൾ പോയാൽ മതി 😒",
+    "ഏണി വരുന്നത് ഓർക്കേണ്ട VITA NOVA ക്ക് ആവശ്യത്തിന് ഏണി കിട്ടും 😁",
+    "Ladder waste 🗑️"
+  ];
+
+  const FIRST_WIN_MESSAGE = "Excellent performance as a social worker വളരെ മികച്ച കാര്യങ്ങൾ ആണ് താങ്കൾ ചെയ്തത് 👏";
+  const LATER_WIN_MESSAGE = "കൊള്ളാട improvement ഉണ്ട് 👌";
+
+  let snakeMsgQueue = [];
+  let ladderMsgQueue = [];
+  let toastTimeout = null;
+
+  function getNextUniqueMessage(pool, queueRef) {
+    if (queueRef.length === 0) {
+      const copy = [...pool];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      queueRef.push(...copy);
+    }
+    return queueRef.pop();
+  }
+
+  function showPopupMessage(text, duration = 4500) {
+    const toast = document.getElementById('popup-toast');
+    toast.textContent = text;
+    toast.classList.add('show');
+    if (toastTimeout) clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => {
+      toast.classList.remove('show');
+    }, duration);
+  }
+
+  // --- BOARD CONFIGURATION (50 SQUARES: 5 ROWS x 10 COLS) ---
+  const LADDERS = {
+    4: 16,
+    9: 29,
+    18: 37,
+    24: 44,
+    33: 47
+  };
+
+  const SNAKES = [
+    { head: 17, tail: 6,  colorMain: '#d63031', colorDark: '#831819', pattern: '#ffeaa7' },
+    { head: 27, tail: 12, colorMain: '#00b894', colorDark: '#005a48', pattern: '#fdcb6e' },
+    { head: 36, tail: 19, colorMain: '#e84393', colorDark: '#7a1948', pattern: '#fab1a0' },
+    { head: 43, tail: 22, colorMain: '#e17055', colorDark: '#783321', pattern: '#ffeaa7' },
+    { head: 49, tail: 28, colorMain: '#0984e3', colorDark: '#044375', pattern: '#81ecec' }
+  ];
+
+  const SNAKE_MAP = Object.fromEntries(SNAKES.map(s => [s.head, s.tail]));
+  const PLAYER_COLORS = ['#e74c3c', '#3498db', '#2ecc71', '#9b59b6'];
+
+  // --- SETUP STATE ---
+  let gameMode = 'cpu';
+  let playerCount = 2;
+  let players = [];
+  let currentPlayerIdx = 0;
+  let isBusy = false;
+  let winnersCount = 0;
+
+  function selectMode(mode) {
+    gameMode = mode;
+    document.getElementById('mode-cpu').classList.toggle('active', mode === 'cpu');
+    document.getElementById('mode-pvp').classList.toggle('active', mode === 'pvp');
+    document.getElementById('player-count-group').style.display = mode === 'pvp' ? 'block' : 'none';
+    if (mode === 'cpu') playerCount = 2;
+    renderNameInputs();
+  }
+
+  function selectCount(count, btn) {
+    playerCount = count;
+    document.querySelectorAll('#player-count-group .option-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderNameInputs();
+  }
+
+  function renderNameInputs() {
+    const container = document.getElementById('name-inputs');
+    container.innerHTML = '';
+    if (gameMode === 'cpu') {
+      container.innerHTML = `
+        <input type="text" id="p-name-0" placeholder="Your Name (Player 1)" value="Player 1">
+        <input type="text" id="p-name-1" value="Computer 🤖" disabled style="opacity:0.75;">
+      `;
+    } else {
+      for (let i = 0; i < playerCount; i++) {
+        container.innerHTML += `<input type="text" id="p-name-${i}" placeholder="Player ${i + 1} Name" value="Player ${i + 1}">`;
+      }
+    }
+  }
+  renderNameInputs();
+
+  function startGame() {
+    initAudio();
+    players = [];
+    winnersCount = 0;
+    currentPlayerIdx = 0;
+    isBusy = false;
+
+    const total = gameMode === 'cpu' ? 2 : playerCount;
+    for (let i = 0; i < total; i++) {
+      const inputEl = document.getElementById(`p-name-${i}`);
+      const name = (inputEl && inputEl.value.trim()) ? inputEl.value.trim() : `Player ${i + 1}`;
+      players.push({
+        id: i,
+        name: name,
+        pos: 1,
+        color: PLAYER_COLORS[i],
+        isCPU: (gameMode === 'cpu' && i === 1),
+        finished: false,
+        rank: null
+      });
+    }
+
+    document.getElementById('setup-screen').style.display = 'none';
+    document.getElementById('game-screen').style.display = 'flex';
+
+    buildBoard();
+    renderStatus();
+    renderTokens();
+    requestAnimationFrame(drawSnakesAndLadders);
+
+    showPopupMessage(START_MESSAGE, 4500);
+    updateTurnUI();
+  }
+
+  function resetToMenu() {
+    document.getElementById('game-screen').style.display = 'none';
+    document.getElementById('setup-screen').style.display = 'block';
+  }
+
+  // --- BOARD RENDERING ---
+  function buildBoard() {
+    const grid = document.getElementById('board-grid');
+    grid.innerHTML = '';
+
+    for (let visualRow = 4; visualRow >= 0; visualRow--) {
+      for (let visualCol = 0; visualCol < 10; visualCol++) {
+        let cellNum;
+        if (visualRow % 2 === 0) {
+          cellNum = visualRow * 10 + visualCol + 1;
+        } else {
+          cellNum = visualRow * 10 + (10 - visualCol);
+        }
+
+        const cell = document.createElement('div');
+        const isGold = (visualRow + visualCol) % 2 === 1;
+        cell.className = `cell ${isGold ? 'gold-tile' : 'black-tile'} ${cellNum === 50 ? 'finish-tile' : ''}`;
+        cell.id = `cell-${cellNum}`;
+        cell.textContent = cellNum === 50 ? '50 🏆' : cellNum;
+        grid.appendChild(cell);
+      }
+    }
+  }
+
+  function getCellCenterCoords(cellNum) {
+    const zeroIdx = cellNum - 1;
+    const rowFromBottom = Math.floor(zeroIdx / 10);
+    const colInRow = zeroIdx % 10;
+    const visualCol = (rowFromBottom % 2 === 0) ? colInRow : (9 - colInRow);
+    const visualRowFromTop = 4 - rowFromBottom;
+
+    const xPct = (visualCol + 0.5) * 10;
+    const yPct = (visualRowFromTop + 0.5) * 20;
+    return { xPct, yPct };
+  }
+
+  // --- DETAILED ILLUSTRATED SNAKES & WOODEN-GOLD LADDERS ---
+  function drawSnakesAndLadders() {
+    const canvas = document.getElementById('overlay-canvas');
+    const wrapper = document.getElementById('board-wrapper');
+    if (!wrapper.clientWidth) return;
+
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = wrapper.clientWidth * dpr;
+    canvas.height = wrapper.clientHeight * dpr;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+
+    const W = wrapper.clientWidth;
+    const H = wrapper.clientHeight;
+    ctx.clearRect(0, 0, W, H);
+
+    // 1. Draw Ladders
+    Object.entries(LADDERS).forEach(([startStr, end]) => {
+      const start = parseInt(startStr);
+      const p1 = getCellCenterCoords(start);
+      const p2 = getCellCenterCoords(end);
+      const x1 = (p1.xPct / 100) * W;
+      const y1 = (p1.yPct / 100) * H;
+      const x2 = (p2.xPct / 100) * W;
+      const y2 = (p2.yPct / 100) * H;
+
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      const offset = Math.max(6, W * 0.011);
+      const ox = Math.sin(angle) * offset;
+      const oy = -Math.cos(angle) * offset;
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.85)';
+      ctx.shadowBlur = 5;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = Math.max(2.5, W * 0.0045);
+      ctx.lineCap = 'round';
+
+      ctx.beginPath();
+      ctx.moveTo(x1 + ox, y1 + oy);
+      ctx.lineTo(x2 + ox, y2 + oy);
+      ctx.moveTo(x1 - ox, y1 - oy);
+      ctx.lineTo(x2 - ox, y2 - oy);
+      ctx.stroke();
+
+      const dist = Math.hypot(x2 - x1, y2 - y1);
+      const steps = Math.floor(dist / 15);
+      ctx.strokeStyle = '#f3e5ab';
+      for (let i = 1; i < steps; i++) {
+        const t = i / steps;
+        const rx = x1 + (x2 - x1) * t;
+        const ry = y1 + (y2 - y1) * t;
+        ctx.beginPath();
+        ctx.moveTo(rx + ox, ry + oy);
+        ctx.lineTo(rx - ox, ry - oy);
+        ctx.stroke();
+      }
+      ctx.restore();
+    });
+
+    // 2. Draw Detailed S-Curved Snakes with Scales, Forked Tongue & Eyes
+    SNAKES.forEach((snake, sIdx) => {
+      const p1 = getCellCenterCoords(snake.head);
+      const p2 = getCellCenterCoords(snake.tail);
+      const x1 = (p1.xPct / 100) * W;
+      const y1 = (p1.yPct / 100) * H;
+      const x2 = (p2.xPct / 100) * W;
+      const y2 = (p2.yPct / 100) * H;
+
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      const nx = -dy / len;
+      const ny = dx / len;
+      const waveAmp = Math.min(28, len * 0.22) * (sIdx % 2 === 0 ? 1 : -1);
+
+      // Build smooth S-curve points from head (t=0) to tail (t=1)
+      const segments = 36;
+      const pts = [];
+      for (let i = 0; i <= segments; i++) {
+        const t = i / segments;
+        const wave = Math.sin(t * Math.PI * 2.2) * waveAmp * (1 - t * 0.45);
+        pts.push({
+          x: x1 + dx * t + nx * wave,
+          y: y1 + dy * t + ny * wave,
+          t
+        });
+      }
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
+      ctx.shadowBlur = 6;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      const baseThickness = Math.max(8, W * 0.015);
+
+      // Draw tapered body segments from tail to head
+      for (let i = segments - 1; i >= 0; i--) {
+        const pA = pts[i];
+        const pB = pts[i + 1];
+        // Taper smoothly toward tail
+        const width = baseThickness * (1 - pA.t * 0.78);
+
+        // Dark outer outline
+        ctx.strokeStyle = snake.colorDark;
+        ctx.lineWidth = width + 2.5;
+        ctx.beginPath();
+        ctx.moveTo(pA.x, pA.y);
+        ctx.lineTo(pB.x, pB.y);
+        ctx.stroke();
+
+        // Main serpent body
+        ctx.strokeStyle = snake.colorMain;
+        ctx.lineWidth = width;
+        ctx.beginPath();
+        ctx.moveTo(pA.x, pA.y);
+        ctx.lineTo(pB.x, pB.y);
+        ctx.stroke();
+      }
+
+      // Draw Diamond Dorsal Scale Spots along spine
+      for (let i = 3; i < segments - 4; i += 3) {
+        const p = pts[i];
+        const spotRadius = baseThickness * 0.26 * (1 - p.t * 0.65);
+        ctx.fillStyle = snake.pattern;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, spotRadius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Calculate head orientation angle (facing away from neck)
+      const neck = pts[2];
+      const headAngle = Math.atan2(y1 - neck.y, x1 - neck.x);
+
+      ctx.translate(x1, y1);
+      ctx.rotate(headAngle);
+
+      const headLen = baseThickness * 1.35;
+      const headWid = baseThickness * 0.95;
+
+      // Forked Red Tongue flicking out
+      ctx.strokeStyle = '#ff1e42';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(headLen * 0.8, 0);
+      ctx.lineTo(headLen * 1.55, 0);
+      ctx.lineTo(headLen * 1.85, -3.5);
+      ctx.moveTo(headLen * 1.55, 0);
+      ctx.lineTo(headLen * 1.85, 3.5);
+      ctx.stroke();
+
+      // Sculpted Viper Head
+      ctx.fillStyle = snake.colorMain;
+      ctx.strokeStyle = snake.colorDark;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(headLen, 0);
+      ctx.quadraticCurveTo(headLen * 0.3, -headWid, -headLen * 0.65, -headWid * 0.7);
+      ctx.quadraticCurveTo(-headLen * 0.85, 0, -headLen * 0.65, headWid * 0.7);
+      ctx.quadraticCurveTo(headLen * 0.3, headWid, headLen, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Glowing Yellow Eyes + Vertical Slit Pupils
+      const eyeX = headLen * 0.15;
+      const eyeY = headWid * 0.44;
+      const eyeR = Math.max(2.3, baseThickness * 0.24);
+
+      [-eyeY, eyeY].forEach(yOff => {
+        ctx.fillStyle = '#ffe600';
+        ctx.beginPath();
+        ctx.arc(eyeX, yOff, eyeR, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#000';
+        ctx.beginPath();
+        ctx.ellipse(eyeX + 0.3, yOff, eyeR * 0.35, eyeR * 0.85, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.restore();
+    });
+  }
+
+  window.addEventListener('resize', () => {
+    if (document.getElementById('game-screen').style.display === 'flex') {
+      drawSnakesAndLadders();
+    }
+  });
+
+  function renderTokens() {
+    const layer = document.getElementById('tokens-layer');
+    layer.innerHTML = '';
+
+    players.forEach((p, idx) => {
+      const coords = getCellCenterCoords(p.pos);
+      const offsetX = (idx % 2 === 0 ? -1.4 : 1.4);
+      const offsetY = (idx < 2 ? -2.2 : 2.2);
+
+      const token = document.createElement('div');
+      token.className = 'token';
+      token.id = `token-${p.id}`;
+      token.style.backgroundColor = p.color;
+      token.style.left = `${coords.xPct + offsetX}%`;
+      token.style.top = `${coords.yPct + offsetY}%`;
+      token.textContent = p.name.charAt(0).toUpperCase();
+      layer.appendChild(token);
+    });
+  }
+
+  function updateTokenPosition(player) {
+    const coords = getCellCenterCoords(player.pos);
+    const idx = player.id;
+    const offsetX = (idx % 2 === 0 ? -1.4 : 1.4);
+    const offsetY = (idx < 2 ? -2.2 : 2.2);
+    const token = document.getElementById(`token-${player.id}`);
+    if (token) {
+      token.style.left = `${coords.xPct + offsetX}%`;
+      token.style.top = `${coords.yPct + offsetY}%`;
+    }
+  }
+
+  function renderStatus() {
+    const container = document.getElementById('players-status');
+    container.innerHTML = players.map((p, idx) => `
+      <div class="player-badge ${idx === currentPlayerIdx && !p.finished ? 'active-turn' : ''} ${p.finished ? 'finished' : ''}">
+        <span class="dot" style="background:${p.color}"></span>
+        <span>${p.name} (${p.finished ? 'Rank #' + p.rank : 'Sq ' + p.pos})</span>
+      </div>
+    `).join('');
+  }
+
+  function updateTurnUI() {
+    renderStatus();
+    const activePlayers = players.filter(p => !p.finished);
+    if (activePlayers.length === 0) {
+      document.getElementById('roll-btn').disabled = true;
+      document.getElementById('roll-btn').textContent = 'Game Over';
+      return;
+    }
+
+    const curr = players[currentPlayerIdx];
+    const rollBtn = document.getElementById('roll-btn');
+    if (curr.isCPU) {
+      rollBtn.disabled = true;
+      rollBtn.textContent = 'CPU Turn...';
+      setTimeout(() => handleRoll(), 950);
+    } else {
+      rollBtn.disabled = false;
+      rollBtn.textContent = `Roll (${curr.name})`;
+    }
+  }
+
+  // --- GAMEPLAY LOGIC ---
+  function handleRoll() {
+    if (isBusy) return;
+    const curr = players[currentPlayerIdx];
+    if (curr.finished) {
+      advanceTurn();
+      return;
+    }
+
+    isBusy = true;
+    document.getElementById('roll-btn').disabled = true;
+    const diceBox = document.getElementById('dice-box');
+    diceBox.classList.add('rolling');
+    playSound('dice');
+
+    // Flicker random pip faces while tumbling
+    const tumbleInterval = setInterval(() => {
+      setDiceFace(Math.floor(Math.random() * 6) + 1);
+    }, 75);
+
+    setTimeout(() => {
+      clearInterval(tumbleInterval);
+      diceBox.classList.remove('rolling');
+      const roll = Math.floor(Math.random() * 6) + 1;
+      setDiceFace(roll);
+      movePlayerStepByStep(curr, roll);
+    }, 480);
+  }
+
+  function movePlayerStepByStep(player, steps) {
+    const target = player.pos + steps;
+
+    if (target > 50) {
+      showPopupMessage(`${player.name} rolled ${steps} — needs exact number to reach 50!`, 2500);
+      setTimeout(() => {
+        isBusy = false;
+        advanceTurn();
+      }, 900);
+      return;
+    }
+
+    let remaining = steps;
+    const stepInterval = setInterval(() => {
+      player.pos += 1;
+      playSound('step');
+      updateTokenPosition(player);
+      renderStatus();
+      remaining--;
+
+      if (remaining <= 0) {
+        clearInterval(stepInterval);
+        setTimeout(() => checkTileEvents(player), 350);
+      }
+    }, 250);
+  }
+
+  function checkTileEvents(player) {
+    if (LADDERS[player.pos]) {
+      playSound('ladder');
+      player.pos = LADDERS[player.pos];
+      updateTokenPosition(player);
+      renderStatus();
+      const msg = getNextUniqueMessage(LADDER_MESSAGES, ladderMsgQueue);
+      showPopupMessage(msg, 5000);
+      setTimeout(() => {
+        isBusy = false;
+        advanceTurn();
+      }, 1400);
+      return;
+    }
+
+    if (SNAKE_MAP[player.pos]) {
+      playSound('snake');
+      player.pos = SNAKE_MAP[player.pos];
+      updateTokenPosition(player);
+      renderStatus();
+      const msg = getNextUniqueMessage(SNAKE_MESSAGES, snakeMsgQueue);
+      showPopupMessage(msg, 5000);
+      setTimeout(() => {
+        isBusy = false;
+        advanceTurn();
+      }, 1400);
+      return;
+    }
+
+    if (player.pos === 50) {
+      playSound('win');
+      winnersCount++;
+      player.finished = true;
+      player.rank = winnersCount;
+      renderStatus();
+
+      if (winnersCount === 1) {
+        showPopupMessage(`${player.name}: ${FIRST_WIN_MESSAGE}`, 6500);
+      } else {
+        showPopupMessage(`${player.name}: ${LATER_WIN_MESSAGE}`, 5500);
+      }
+
+      setTimeout(() => {
+        isBusy = false;
+        advanceTurn();
+      }, 1600);
+      return;
+    }
+
+    isBusy = false;
+    advanceTurn();
+  }
+
+  function advanceTurn() {
+    const unfinished = players.filter(p => !p.finished);
+    if (unfinished.length === 0) {
+      updateTurnUI();
+      return;
+    }
+
+    do {
+      currentPlayerIdx = (currentPlayerIdx + 1) % players.length;
+    } while (players[currentPlayerIdx].finished);
+
+    updateTurnUI();
+  }
+</script>
+</body>
+</html>
