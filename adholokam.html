@@ -304,12 +304,53 @@
       color: var(--text-muted);
     }
 
+    .player-chip.finished {
+      background: linear-gradient(90deg, rgba(212, 175, 55, 0.08), rgba(255, 255, 255, 0.015));
+      border-color: rgba(212, 175, 55, 0.28);
+      opacity: 0.88;
+    }
+
     .player-sq {
       font-size: 14px;
       font-weight: 700;
       color: var(--gold-bright);
       min-width: 24px;
       text-align: right;
+    }
+
+    .player-rank-badge {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      text-align: center;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .player-rank-badge.rank-1 {
+      background: linear-gradient(145deg, #FFF0B0, #D4AF37);
+      color: #0D0C0E;
+      border-color: #FFF4C8;
+    }
+
+    .player-rank-badge.rank-2 {
+      background: linear-gradient(145deg, #EEF2F7, #B7C0CE);
+      color: #0D0C0E;
+      border-color: #FFFFFF;
+    }
+
+    .player-rank-badge.rank-3 {
+      background: linear-gradient(145deg, #F0BE8E, #B8763C);
+      color: #0D0C0E;
+      border-color: #FAD3AC;
+    }
+
+    .player-rank-badge.rank-4 {
+      background: rgba(157, 150, 136, 0.22);
+      color: var(--text-main);
+      border-color: rgba(157, 150, 136, 0.45);
     }
 
     /* Tactile 3D Dice Roll Zone */
@@ -780,6 +821,75 @@
       text-transform: uppercase;
     }
 
+    .victory-stats.hidden,
+    .victory-standings.hidden {
+      display: none;
+    }
+
+    .victory-standings {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+    }
+
+    .standings-header,
+    .standings-row {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr) 44px 52px 44px;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+    }
+
+    .standings-header {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding-bottom: 2px;
+    }
+
+    .standings-header span:nth-child(n + 3),
+    .standings-row .standings-stat {
+      text-align: center;
+    }
+
+    .standings-row {
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(212, 175, 55, 0.2);
+    }
+
+    .standings-row.rank-1 {
+      background: linear-gradient(90deg, rgba(246, 215, 120, 0.16), rgba(212, 175, 55, 0.04));
+      border-color: var(--gold-line-strong);
+    }
+
+    .standings-player {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .standings-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .standings-stat {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold-pale);
+    }
+
     /* Portrait Phone & Narrow Viewport Reflow */
     @media (max-width: 760px), (orientation: portrait) and (max-width: 900px) {
       #app {
@@ -1060,10 +1170,10 @@
   <!-- Victory Overlay -->
   <div id="victory-overlay" class="overlay hidden">
     <div class="modal-card">
-      <div class="modal-eyebrow">Square 50 Conquered</div>
+      <div class="modal-eyebrow" id="victory-eyebrow">Square 50 Conquered</div>
       <h2 class="modal-title" id="victory-title">PLAYER 1 WINS!</h2>
       <p class="modal-subtitle" id="victory-sub">Champion of MAC Adholokam!</p>
-      <div class="victory-stats">
+      <div class="victory-stats" id="victory-stats">
         <div class="stat-box">
           <div class="stat-val" id="stat-rolls">0</div>
           <div class="stat-lbl">Rolls</div>
@@ -1077,6 +1187,7 @@
           <div class="stat-lbl">Bites</div>
         </div>
       </div>
+      <div class="victory-standings hidden" id="victory-standings"></div>
       <button id="btn-play-again" class="primary-cta" type="button">PLAY AGAIN</button>
       <button id="btn-change-players" class="secondary-cta" type="button">Change Players</button>
     </div>
