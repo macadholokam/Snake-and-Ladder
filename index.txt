@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>MAC Adholokam — Snakes &amp; Ladders</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #070709;
+      --card-bg: rgba(16, 15, 20, 0.92);
+      --gold: #D4AF37;
+      --gold-bright: #F6D778;
+      --gold-pale: #FFF4C8;
+      --text-main: #F7F4EC;
+      --text-muted: #A79E8D;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100dvh;
+      background: radial-gradient(circle at 50% 18%, #1B160D 0%, #0A0A0E 58%, #060608 100%);
+      color: var(--text-main);
+      font-family: 'Montserrat', system-ui, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .launcher {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+      text-align: center;
+    }
+
+    .crest {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #FFF3BD 0%, var(--gold-bright) 45%, #9B7116 100%);
+      color: #0C0B0E;
+      font-family: 'Cinzel', serif;
+      font-weight: 800;
+      font-size: 14px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 22px rgba(246, 215, 120, 0.3);
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(22px, 5vw, 34px);
+      font-weight: 800;
+      letter-spacing: 2px;
+      background: linear-gradient(180deg, #FFF8D6 0%, var(--gold-bright) 55%, #B6881D 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.15;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .options-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .version-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 22px 20px;
+      border-radius: 16px;
+      background: var(--card-bg);
+      border: 1.5px solid rgba(212, 175, 55, 0.32);
+      text-decoration: none;
+      color: var(--text-main);
+      text-align: left;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+      transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .version-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--gold-bright);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.78), 0 0 24px rgba(246, 215, 120, 0.18);
+    }
+
+    .version-card.featured {
+      border-color: rgba(246, 215, 120, 0.65);
+      background: linear-gradient(160deg, rgba(32, 26, 15, 0.95) 0%, rgba(13, 12, 17, 0.96) 100%);
+    }
+
+    .badge {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid rgba(246, 215, 120, 0.35);
+      color: var(--gold-bright);
+    }
+
+    .version-card h2 {
+      font-family: 'Cinzel', serif;
+      font-size: 20px;
+      color: var(--gold-pale);
+      letter-spacing: 0.8px;
+    }
+
+    .version-card p {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    .play-pill {
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+    }
+
+    .version-card.classic .play-pill {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      color: var(--gold-bright);
+    }
+
+    .version-card.featured .play-pill {
+      background: linear-gradient(180deg, #FFF0B0 0%, #DEB644 55%, #AA7F19 100%);
+      color: #0D0C0E;
+    }
+
+    @media (max-width: 640px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+      .version-card {
+        padding: 18px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="launcher">
+    <div class="crest">MAC</div>
+    <div>
+      <div class="eyebrow">MAC Adholokam • Games</div>
+      <h1>SNAKES &amp; LADDERS</h1>
+      <p class="subtitle">Choose your edition to start playing</p>
+    </div>
+
+    <section class="options-grid">
+      <a class="version-card classic" href="normal.html">
+        <span class="badge">Classic Edition</span>
+        <div>
+          <h2>Normal Version</h2>
+          <p>The original 50-square board with classic illustrated snakes, ladders, and Malayalam pop-up dialogues.</p>
+        </div>
+        <div class="play-pill">
+          <span>Play Normal</span>
+          <span>→</span>
+        </div>
+      </a>
+
+      <a class="version-card featured" href="adholokam.html">
+        <span class="badge">Special Edition</span>
+        <div>
+          <h2>Adholokam Version</h2>
+          <p>Custom Adholokam snakes, custom sound effects, 3D dice, and lucky 6 bonus rolls.</p>
+        </div>
+        <div class="play-pill">
+          <span>Play Adholokam</span>
+          <span>→</span>
+        </div>
+      </a>
+    </section>
+  </main>
+</body>
+</html>

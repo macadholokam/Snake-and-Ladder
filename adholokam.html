@@ -1,0 +1,1087 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="pillowfort:mobile-ready" content="any">
+  <title>MAC Adholokam: Snakes &amp; Ladders</title>
+  <style>
+    :root {
+      --bg-deep: #070709;
+      --bg-surface: rgba(15, 15, 19, 0.88);
+      --bg-elevated: rgba(22, 22, 28, 0.94);
+      --gold: #D4AF37;
+      --gold-bright: #F6D778;
+      --gold-pale: #FFF4C8;
+      --gold-line: rgba(212, 175, 55, 0.24);
+      --gold-line-strong: rgba(246, 215, 120, 0.68);
+      --text-main: #F7F4EC;
+      --text-muted: #9D9688;
+      --radius: 14px;
+      --font: 'Montserrat', 'Century Gothic', 'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 24%, #17140E 0%, #0B0B0F 56%, #060608 100%);
+      color: var(--text-main);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #app {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+      gap: 10px;
+      overflow: hidden;
+    }
+
+    /* Minimal Luxury Top Bar */
+    #top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+      min-height: 46px;
+      padding: 6px 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--gold-line);
+      border-radius: 12px;
+      backdrop-filter: blur(10px);
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-crest {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(145deg, #FFF3BD 0%, var(--gold-bright) 42%, #A67B1B 100%);
+      color: #0C0B0E;
+      font-weight: 800;
+      font-size: 11px;
+      display: grid;
+      place-items: center;
+      letter-spacing: 0.6px;
+      flex-shrink: 0;
+      box-shadow: 0 0 14px rgba(246, 215, 120, 0.28);
+    }
+
+    .brand-titles {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+      min-width: 0;
+    }
+
+    .brand-main {
+      font-size: clamp(13px, 1.8vw, 17px);
+      font-weight: 700;
+      letter-spacing: 2.2px;
+      background: linear-gradient(90deg, #FFF5CC 0%, var(--gold-bright) 55%, var(--gold) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 9.5px;
+      font-weight: 500;
+      letter-spacing: 2.6px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      min-width: 40px;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 9px;
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      background: rgba(255, 255, 255, 0.025);
+      color: var(--gold-bright);
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(246, 215, 120, 0.1);
+      border-color: var(--gold-line-strong);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .icon-btn svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
+    .btn-label-hide-sm {
+      display: inline;
+    }
+
+    /* Main Workspace: Board + Minimal Control Dock */
+    #main-stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: row;
+      gap: 12px;
+      align-items: stretch;
+      justify-content: center;
+      position: relative;
+    }
+
+    #board-wrap {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+      background: radial-gradient(ellipse at center, rgba(26, 22, 14, 0.36) 0%, rgba(8, 8, 11, 0.72) 100%);
+      border: 1px solid rgba(212, 175, 55, 0.12);
+      overflow: hidden;
+    }
+
+    #board-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* Minimal Status Toast inside board */
+    #toast-banner {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-14px);
+      padding: 7px 18px;
+      border-radius: 999px;
+      background: rgba(14, 13, 16, 0.94);
+      border: 1px solid var(--gold-bright);
+      color: var(--gold-pale);
+      font-weight: 700;
+      font-size: 12.5px;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65), 0 0 18px rgba(246, 215, 120, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 15;
+      white-space: nowrap;
+    }
+
+    #toast-banner.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Minimal Control Dock */
+    #control-dock {
+      width: 224px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--gold-line);
+      border-radius: 14px;
+      backdrop-filter: blur(10px);
+    }
+
+    .dock-section-title {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2.2px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    #player-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .player-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .player-chip.active {
+      background: linear-gradient(90deg, rgba(212, 175, 55, 0.14), rgba(212, 175, 55, 0.03));
+      border-color: var(--gold-line-strong);
+      box-shadow: 0 0 14px rgba(246, 215, 120, 0.14);
+    }
+
+    .player-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+    }
+
+    .player-meta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .player-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-sub {
+      font-size: 10px;
+      letter-spacing: 0.4px;
+      color: var(--text-muted);
+    }
+
+    .player-sq {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--gold-bright);
+      min-width: 24px;
+      text-align: right;
+    }
+
+    /* Tactile 3D Dice Roll Zone */
+    #dice-zone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(212, 175, 55, 0.14);
+    }
+
+    #turn-status {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--gold-pale);
+      text-align: center;
+      letter-spacing: 0.5px;
+      min-height: 18px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    #roll-btn {
+      width: 100%;
+      min-height: 92px;
+      padding: 12px 14px;
+      border-radius: 13px;
+      border: 1.5px solid var(--gold-bright);
+      background: radial-gradient(circle at 50% 0%, #2C2311 0%, #14110B 72%, #0D0C0A 100%);
+      color: var(--gold-pale);
+      font-family: var(--font);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      box-shadow: 0 5px 0 #6E5112, 0 10px 22px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 245, 195, 0.28);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+    }
+
+    #roll-btn:hover:not(:disabled) {
+      filter: brightness(1.1);
+    }
+
+    #roll-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #6E5112, 0 4px 12px rgba(0, 0, 0, 0.55);
+    }
+
+    #roll-btn:disabled {
+      opacity: 0.58;
+      cursor: default;
+      filter: saturate(0.75);
+    }
+
+    .roll-btn-label {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    /* 3D CSS Dice Cube */
+    .dice-scene {
+      width: 46px;
+      height: 46px;
+      perspective: 220px;
+    }
+
+    .dice-cube {
+      width: 46px;
+      height: 46px;
+      position: relative;
+      transform-style: preserve-3d;
+      transform: rotateX(-16deg) rotateY(20deg);
+      transition: transform 0.45s cubic-bezier(0.22, 1.12, 0.36, 1);
+    }
+
+    .dice-cube.rolling {
+      transition: transform 0.08s linear;
+    }
+
+    .dice-face {
+      position: absolute;
+      width: 46px;
+      height: 46px;
+      border-radius: 9px;
+      background: linear-gradient(145deg, #FFF8DF, #E8C76A 56%, #B4871D);
+      border: 1.5px solid #FFF2B8;
+      box-shadow: inset 0 0 8px rgba(80, 50, 5, 0.32);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 6px;
+      gap: 2px;
+      backface-visibility: hidden;
+    }
+
+    .pip {
+      width: 7.5px;
+      height: 7.5px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #2B2520, #0A0908);
+      box-shadow: 0 1px 1px rgba(255, 255, 255, 0.35);
+      place-self: center;
+    }
+
+    .face-1 { transform: rotateY(0deg) translateZ(23px); }
+    .face-2 { transform: rotateY(90deg) translateZ(23px); }
+    .face-3 { transform: rotateX(90deg) translateZ(23px); }
+    .face-4 { transform: rotateX(-90deg) translateZ(23px); }
+    .face-5 { transform: rotateY(-90deg) translateZ(23px); }
+    .face-6 { transform: rotateY(180deg) translateZ(23px); }
+
+    /* Snake Ambush Popup Card */
+    #snake-popup {
+      position: absolute;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%) scale(0.86);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 18px;
+      max-width: min(92%, 440px);
+      background: rgba(14, 13, 18, 0.95);
+      border: 1.5px solid var(--gold-bright);
+      border-radius: 16px;
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.8), 0 0 24px rgba(246, 215, 120, 0.24);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.2, 1.25, 0.4, 1);
+      z-index: 30;
+    }
+
+    #snake-popup.visible {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+
+    #snake-popup-img {
+      width: 64px;
+      height: 64px;
+      object-fit: contain;
+      object-position: center 25%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(246, 215, 120, 0.22), rgba(12, 12, 16, 0.96));
+      border: 1.5px solid var(--gold-bright);
+      flex-shrink: 0;
+      padding: 4px;
+    }
+
+    .snake-popup-text {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .snake-popup-tag {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      color: #FF8282;
+      text-transform: uppercase;
+    }
+
+    #snake-popup-caption {
+      font-size: clamp(14px, 2vw, 17px);
+      font-weight: 700;
+      color: var(--gold-pale);
+      line-height: 1.25;
+    }
+
+    #snake-popup-drop {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Minimal Luxury Overlays (Title & Victory) */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 5, 8, 0.74);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 40;
+      transition: opacity 0.25s ease;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .modal-card {
+      width: min(94vw, 436px);
+      max-height: calc(100dvh - 28px);
+      overflow-y: auto;
+      background: linear-gradient(165deg, rgba(20, 19, 25, 0.96) 0%, rgba(11, 11, 15, 0.98) 100%);
+      border: 1.5px solid rgba(246, 215, 120, 0.52);
+      border-radius: 20px;
+      padding: 24px 24px 22px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85), 0 0 36px rgba(212, 175, 55, 0.16);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+    }
+
+    .modal-eyebrow {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 3.2px;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .modal-title {
+      font-size: clamp(23px, 4.8vw, 31px);
+      font-weight: 700;
+      letter-spacing: 2.6px;
+      line-height: 1.1;
+      background: linear-gradient(180deg, #FFF8D6 0%, var(--gold-bright) 58%, #B6881D 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .modal-subtitle {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      max-width: 340px;
+    }
+
+    .snake-preview-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      width: 100%;
+      padding: 2px 0;
+    }
+
+    .snake-avatar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .snake-avatar img {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+      object-position: center 25%;
+      border-radius: 50%;
+      background: rgba(246, 215, 120, 0.08);
+      border: 1px solid rgba(212, 175, 55, 0.36);
+      padding: 3px;
+    }
+
+    .snake-avatar span {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--gold-pale);
+      white-space: nowrap;
+    }
+
+    .setup-block {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .setup-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      width: 100%;
+    }
+
+    .mode-pill-wide {
+      grid-column: 1 / -1;
+    }
+
+    .mode-pill {
+      min-height: 40px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(212, 175, 55, 0.24);
+      background: rgba(255, 255, 255, 0.025);
+      color: var(--text-main);
+      font-family: var(--font);
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-pill:hover {
+      border-color: rgba(246, 215, 120, 0.5);
+    }
+
+    .mode-pill.selected {
+      background: linear-gradient(135deg, rgba(246, 215, 120, 0.2), rgba(180, 130, 20, 0.12));
+      border-color: var(--gold-bright);
+      color: var(--gold-pale);
+      box-shadow: 0 0 12px rgba(246, 215, 120, 0.18);
+    }
+
+    /* Clean Minimal Player Name Inputs */
+    #player-name-inputs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      width: 100%;
+    }
+
+    #player-name-inputs.single-col {
+      grid-template-columns: 1fr;
+    }
+
+    .name-field {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 0 11px;
+      height: 42px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(212, 175, 55, 0.24);
+      transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .name-field:focus-within {
+      border-color: var(--gold-bright);
+      background: rgba(246, 215, 120, 0.06);
+      box-shadow: 0 0 0 2px rgba(246, 215, 120, 0.14);
+    }
+
+    .name-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1.5px solid rgba(255, 255, 255, 0.8);
+    }
+
+    .name-input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-main);
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    .name-input::placeholder {
+      color: rgba(185, 176, 155, 0.56);
+      font-weight: 500;
+    }
+
+    .ai-opponent-tag {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: var(--gold-bright);
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      flex-shrink: 0;
+    }
+
+    .primary-cta {
+      width: 100%;
+      min-height: 48px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(180deg, #FFF0B0 0%, #DEB644 52%, #AA7F19 100%);
+      color: #0D0C0E;
+      font-family: var(--font);
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 2.4px;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #6C4E0E, 0 10px 26px rgba(212, 175, 55, 0.28);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .primary-cta:hover {
+      filter: brightness(1.06);
+    }
+
+    .primary-cta:active {
+      transform: translateY(3px);
+    }
+
+    .secondary-cta {
+      background: transparent;
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      color: var(--gold-bright);
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      padding: 9px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .secondary-cta:hover {
+      background: rgba(246, 215, 120, 0.08);
+      border-color: var(--gold-bright);
+    }
+
+    .victory-stats {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .stat-box {
+      flex: 1;
+      padding: 9px 6px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(212, 175, 55, 0.2);
+    }
+
+    .stat-val {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--gold-pale);
+    }
+
+    .stat-lbl {
+      font-size: 10px;
+      color: var(--text-muted);
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+
+    /* Portrait Phone & Narrow Viewport Reflow */
+    @media (max-width: 760px), (orientation: portrait) and (max-width: 900px) {
+      #app {
+        gap: 6px;
+        padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+      }
+
+      #top-bar {
+        padding: 4px 10px;
+        min-height: 44px;
+      }
+
+      .brand-sub {
+        display: none;
+      }
+
+      .btn-label-hide-sm {
+        display: none;
+      }
+
+      #main-stage {
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      #control-dock {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        padding: 9px 10px;
+        gap: 8px;
+      }
+
+      .dock-section-title {
+        display: none;
+      }
+
+      #player-list {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+      }
+
+      .player-chip {
+        padding: 6px 8px;
+        gap: 7px;
+      }
+
+      .player-sub {
+        display: none;
+      }
+
+      .player-name {
+        font-size: 12px;
+      }
+
+      .player-sq {
+        font-size: 13.5px;
+      }
+
+      #dice-zone {
+        width: 100%;
+        border-top: 1px solid rgba(212, 175, 55, 0.14);
+        padding-top: 7px;
+        gap: 5px;
+      }
+
+      #turn-status {
+        font-size: 12px;
+      }
+
+      #roll-btn {
+        min-height: 58px;
+        flex-direction: row;
+        padding: 8px 14px;
+        gap: 12px;
+      }
+
+      .dice-scene, .dice-cube, .dice-face {
+        width: 38px;
+        height: 38px;
+      }
+      .face-1 { transform: rotateY(0deg) translateZ(19px); }
+      .face-2 { transform: rotateY(90deg) translateZ(19px); }
+      .face-3 { transform: rotateX(90deg) translateZ(19px); }
+      .face-4 { transform: rotateX(-90deg) translateZ(19px); }
+      .face-5 { transform: rotateY(-90deg) translateZ(19px); }
+      .face-6 { transform: rotateY(180deg) translateZ(19px); }
+      .pip { width: 6px; height: 6px; }
+      .roll-btn-label { font-size: 13px; }
+    }
+
+    /* Compact Landscape Phone (e.g. 844x390) */
+    @media (max-height: 460px) and (orientation: landscape) {
+      #app {
+        padding: 4px 10px;
+        gap: 5px;
+      }
+      #top-bar {
+        min-height: 38px;
+        padding: 2px 10px;
+      }
+      .brand-crest { width: 24px; height: 24px; font-size: 10px; }
+      .brand-sub { display: none; }
+      .icon-btn { height: 32px; min-width: 38px; }
+      #main-stage {
+        flex-direction: row;
+      }
+      #control-dock {
+        width: 196px;
+        flex-direction: column;
+        padding: 8px;
+        gap: 6px;
+      }
+      .dock-section-title { display: none; }
+      #player-list {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .player-chip { padding: 4px 8px; }
+      .player-sub { display: none; }
+      #dice-zone {
+        width: 100%;
+        border-top: 1px solid rgba(212, 175, 55, 0.14);
+        padding-top: 6px;
+        gap: 4px;
+      }
+      #roll-btn {
+        min-height: 62px;
+        flex-direction: row;
+        gap: 10px;
+        padding: 6px 10px;
+      }
+      .modal-card {
+        padding: 14px 18px;
+        gap: 8px;
+      }
+      .modal-subtitle { display: none; }
+      .snake-avatar img { width: 34px; height: 34px; }
+      .name-field { height: 36px; }
+      .mode-pill { min-height: 34px; padding: 5px 8px; }
+      .primary-cta { min-height: 40px; font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header id="top-bar">
+      <div class="brand">
+        <div class="brand-crest">MAC</div>
+        <div class="brand-titles">
+          <div class="brand-main">MAC ADHOLOKAM</div>
+          <div class="brand-sub">Snakes &amp; Ladders</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="btn-mute" class="icon-btn" type="button" aria-label="Toggle Sound" title="Sound Mute (M)">
+          <svg id="icon-sound-on" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" /></svg>
+          <svg id="icon-sound-off" viewBox="0 0 24 24" style="display:none"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z" /></svg>
+          <span class="btn-label-hide-sm">Sound</span>
+        </button>
+        <button id="btn-fullscreen" class="icon-btn" type="button" aria-label="Toggle Fullscreen" title="Fullscreen (F)">
+          <svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z" /></svg>
+          <span class="btn-label-hide-sm">Full</span>
+        </button>
+        <button id="btn-restart" class="icon-btn" type="button" aria-label="Restart Match" title="Restart (R)">
+          <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z" /></svg>
+          <span class="btn-label-hide-sm">Restart</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="main-stage">
+      <div id="board-wrap">
+        <canvas id="board-canvas"></canvas>
+        <div id="toast-banner">LUCKY SIX! ROLL AGAIN!</div>
+        <div id="snake-popup" role="status" aria-live="polite">
+          <img id="snake-popup-img" src="assets/snakes/Sim.png" alt="Simon sir">
+          <div class="snake-popup-text">
+            <div class="snake-popup-tag" id="snake-popup-tag">SIMON SIR AMBUSH!</div>
+            <div id="snake-popup-caption">Simon sir got you! Poli sanam!</div>
+            <div id="snake-popup-drop">Player 1 caught at 47 → drops to 19</div>
+          </div>
+        </div>
+      </div>
+
+      <aside id="control-dock">
+        <div>
+          <div class="dock-section-title">Players</div>
+          <div id="player-list"></div>
+        </div>
+
+        <div id="dice-zone">
+          <div id="turn-status">Player 1's Turn</div>
+          <button id="roll-btn" type="button" aria-label="Roll Dice">
+            <div class="dice-scene">
+              <div class="dice-cube" id="dice-cube">
+                <!-- Face 1 -->
+                <div class="dice-face face-1">
+                  <span></span><span></span><span></span>
+                  <span></span><span class="pip"></span><span></span>
+                  <span></span><span></span><span></span>
+                </div>
+                <!-- Face 2 -->
+                <div class="dice-face face-2">
+                  <span class="pip"></span><span></span><span></span>
+                  <span></span><span></span><span></span>
+                  <span></span><span></span><span class="pip"></span>
+                </div>
+                <!-- Face 3 -->
+                <div class="dice-face face-3">
+                  <span class="pip"></span><span></span><span></span>
+                  <span></span><span class="pip"></span><span></span>
+                  <span></span><span></span><span class="pip"></span>
+                </div>
+                <!-- Face 4 -->
+                <div class="dice-face face-4">
+                  <span class="pip"></span><span></span><span class="pip"></span>
+                  <span></span><span></span><span></span>
+                  <span class="pip"></span><span></span><span class="pip"></span>
+                </div>
+                <!-- Face 5 -->
+                <div class="dice-face face-5">
+                  <span class="pip"></span><span></span><span class="pip"></span>
+                  <span></span><span class="pip"></span><span></span>
+                  <span class="pip"></span><span></span><span class="pip"></span>
+                </div>
+                <!-- Face 6 -->
+                <div class="dice-face face-6">
+                  <span class="pip"></span><span></span><span class="pip"></span>
+                  <span class="pip"></span><span></span><span class="pip"></span>
+                  <span class="pip"></span><span></span><span class="pip"></span>
+                </div>
+              </div>
+            </div>
+            <span class="roll-btn-label" id="roll-btn-label">ROLL DICE</span>
+          </button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Title / Mode & Player Name Setup Overlay -->
+  <div id="title-overlay" class="overlay">
+    <div class="modal-card">
+      <div class="modal-eyebrow">Royal Edition • 50 Squares</div>
+      <h1 class="modal-title">MAC ADHOLOKAM</h1>
+      <p class="modal-subtitle">Climb the golden ladders, roll a Lucky 6 for a bonus turn, and dodge the Adholokam Friend Snakes.</p>
+
+      <div class="snake-preview-strip">
+        <div class="snake-avatar"><img src="assets/snakes/Sim.png" alt="Simon sir"><span>Simon sir</span></div>
+        <div class="snake-avatar"><img src="assets/snakes/Sij.png" alt="Siju sir"><span>Siju sir</span></div>
+        <div class="snake-avatar"><img src="assets/snakes/Sher.png" alt="Sherin Miss"><span>Sherin Miss</span></div>
+        <div class="snake-avatar"><img src="assets/snakes/Aid.png" alt="Aida Miss"><span>Aida Miss</span></div>
+      </div>
+
+      <div class="setup-block">
+        <div class="setup-label">Select Mode</div>
+        <div class="mode-grid" id="mode-grid">
+          <button class="mode-pill mode-pill-wide selected" type="button" data-mode="ai" data-count="2">1P vs Computer (AI)</button>
+          <button class="mode-pill" type="button" data-mode="local" data-count="1">1P Solo</button>
+          <button class="mode-pill" type="button" data-mode="local" data-count="2">2P</button>
+          <button class="mode-pill" type="button" data-mode="local" data-count="3">3P</button>
+          <button class="mode-pill" type="button" data-mode="local" data-count="4">4P</button>
+        </div>
+      </div>
+
+      <div class="setup-block">
+        <div class="setup-label">Player Names</div>
+        <div id="player-name-inputs" class="single-col"></div>
+      </div>
+
+      <button id="btn-start" class="primary-cta" type="button">PLAY NOW</button>
+    </div>
+  </div>
+
+  <!-- Victory Overlay -->
+  <div id="victory-overlay" class="overlay hidden">
+    <div class="modal-card">
+      <div class="modal-eyebrow">Square 50 Conquered</div>
+      <h2 class="modal-title" id="victory-title">PLAYER 1 WINS!</h2>
+      <p class="modal-subtitle" id="victory-sub">Champion of MAC Adholokam!</p>
+      <div class="victory-stats">
+        <div class="stat-box">
+          <div class="stat-val" id="stat-rolls">0</div>
+          <div class="stat-lbl">Rolls</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="stat-ladders">0</div>
+          <div class="stat-lbl">Ladders</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="stat-snakes">0</div>
+          <div class="stat-lbl">Bites</div>
+        </div>
+      </div>
+      <button id="btn-play-again" class="primary-cta" type="button">PLAY AGAIN</button>
+      <button id="btn-change-players" class="secondary-cta" type="button">Change Players</button>
+    </div>
+  </div>
+
+  <script src="dist/bundle.js"></script>
+</body>
+</html>
